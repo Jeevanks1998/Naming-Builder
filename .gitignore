@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/*.xlsx
+output/
+tools/inspection_*.txt
+.DS_Store

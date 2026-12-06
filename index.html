@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Name Generator</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Naming Studio</div>
+  <div class="sub">Campaign name generator</div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>1. Settings</h2>
+    <div class="row">
+      <label class="field">
+        <span>Entity</span>
+        <select id="entity" disabled>
+          <option value="">Load a dictionary first</option>
+        </select>
+      </label>
+      <div class="field">
+        <span>Dictionary</span>
+        <div class="inline">
+          <span id="dictInfo" class="muted">No dictionary loaded</span>
+          <label class="btn ghost small">Load dictionary Excel<input type="file" id="dictFile" accept=".xlsx,.xls,.csv" hidden></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Upload the entity Excel</h2>
+    <p class="muted">First sheet, first row = column names. Columns are matched by name to the naming configuration.</p>
+    <label class="drop" id="drop">
+      <b>Choose an .xlsx or .csv file</b> or drop it here
+      <input type="file" id="sheetFile" accept=".xlsx,.xls,.csv" hidden>
+    </label>
+    <div id="upInfo" class="muted small"></div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <h2>3. Generated names</h2>
+      <button class="btn primary" id="exportBtn" type="button" disabled>Export Excel</button>
+    </div>
+    <div id="summary" class="muted small"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th id="thCamp">Campaign name</th><th id="thAdset">Ad set name</th><th id="thIssues">Issues</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="4" class="muted">Upload an Excel file to see the names.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/vendor/xlsx.full.min.js"></script>
+<script src="js/naming.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

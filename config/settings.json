@@ -1,0 +1,13 @@
+{
+  "dictionary_file": "data/dictionary.xlsx",
+  "output_file": "output/Media_Naming_Output.xlsx",
+  "output_sheet": "Generated names",
+  "output_columns": {
+    "Country": "country",
+    "Entity": "entity",
+    "Category": "category",
+    "Campaign name": "campaign",
+    "Ad set name": "adset",
+    "Ad name": "ad"
+  }
+}
