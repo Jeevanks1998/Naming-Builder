@@ -1,14 +1,19 @@
 """FastAPI app. Endpoints are a skeleton: naming rules and the frontend wizard are next."""
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import naming_engine
 from .dictionary_service import load_dictionary
 from .excel_export import append_row
-from .settings import FRONTEND, OUTPUT_COLUMNS, OUTPUT_PATH
+from .settings import FRONTEND, OUTPUT_COLUMNS, OUTPUT_PATH, ROOT
 
 app = FastAPI(title="Media Naming Builder")
+
+# Static assets for the page. config/settings.json is never served; only naming.json is.
+app.mount("/css", StaticFiles(directory=ROOT / "css"), name="css")
+app.mount("/js", StaticFiles(directory=ROOT / "js"), name="js")
 
 
 class SaveRequest(BaseModel):
@@ -57,6 +62,11 @@ def save(req: SaveRequest):
     headers = list(OUTPUT_COLUMNS.keys())
     row = append_row(OUTPUT_PATH, headers, {h: values[k] for h, k in OUTPUT_COLUMNS.items()})
     return {"saved_row": row, "file": OUTPUT_PATH.name}
+
+
+@app.get("/config/naming.json")
+def naming_config():
+    return FileResponse(ROOT / "config" / "naming.json", media_type="application/json")
 
 
 @app.get("/")
