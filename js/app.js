@@ -1,16 +1,14 @@
 /* Campaign name generator: load the dictionary, upload an entity Excel, build the names, export.
-   Nothing is hardcoded: column definitions come from config/naming.json,
-   entities and values come from the uploaded dictionary. */
+   Nothing is hardcoded: column definitions and the entity column name come from config/naming.json.
+   The dictionary supplies values; the entities come from the uploaded file (one or many). */
 (function () {
   var NS = window.NS;
   var $ = function (id) { return document.getElementById(id); };
   var state = {
     cfg: null,
-    entities: [],
-    entity: '',
     db: { dict: {} },
     dictName: '',
-    raw: [], headers: [], map: {}, fileName: '', hasAdset: false, results: []
+    raw: [], headers: [], map: {}, entityHeader: '', fileName: '', hasAdset: false, results: []
   };
 
   function esc(s) {
@@ -30,12 +28,14 @@
 
   function hasDictionary() { return Object.keys(state.db.dict).length > 0; }
 
+  function squash(s) { return NS.norm(s).replace(/[^a-z0-9]/g, ''); }
+
   /* Match a column header to a naming column (label or key), ignoring case, spaces and symbols */
   function matchHeader(h) {
-    var n = NS.norm(h).replace(/[^a-z0-9]/g, '');
+    var n = squash(h);
     for (var i = 0; i < NS.ALL_COLS.length; i++) {
       var c = NS.ALL_COLS[i];
-      if (NS.norm(c.label).replace(/[^a-z0-9]/g, '') === n || NS.norm(c.key) === n) return c;
+      if (squash(c.label) === n || NS.norm(c.key) === n) return c;
     }
     return null;
   }
@@ -72,6 +72,8 @@
     readFile(file, function (data) {
       if (!data.length) { toast('The first sheet has no rows', true); return; }
       var headers = Object.keys(data[0]), map = {}, unknown = [];
+      var entityHeader = headers.filter(function (h) { return squash(h) === squash(state.cfg.entityHeader); })[0] || '';
+      if (!entityHeader) { toast('No "' + state.cfg.entityHeader + '" column in this file.', true); return; }
       headers.forEach(function (h) {
         var c = matchHeader(h);
         if (c) map[h] = c; else unknown.push(h);
@@ -80,6 +82,7 @@
       state.raw = data;
       state.headers = headers;
       state.map = map;
+      state.entityHeader = entityHeader;
       state.fileName = file.name;
       var adKeys = NS.ADSET_COLS.map(function (c) { return c.key; });
       state.hasAdset = Object.keys(map).some(function (h) { return adKeys.indexOf(map[h].key) > -1; });
@@ -87,6 +90,11 @@
         ' columns matched' + (unknown.length ? ' · ' + unknown.length + ' ignored' : '');
       generate();
     });
+  }
+
+  /* Entity code of one row, from the Entity column of the uploaded file */
+  function entityOf(d) {
+    return String(d[state.entityHeader] == null ? '' : d[state.entityHeader]).trim().toUpperCase();
   }
 
   /* Column values for one row, keyed the way the naming engine expects */
@@ -101,43 +109,54 @@
 
   function generate() {
     state.results = state.raw.map(function (d, i) {
+      var entity = entityOf(d);
       var values = valuesOf(d);
-      var camp = NS.campaignName(state.db, values, state.entity);
-      var ad = state.hasAdset ? NS.adsetName(state.db, values, state.entity) : null;
+      var camp = NS.campaignName(state.db, values, entity);
+      var ad = state.hasAdset ? NS.adsetName(state.db, values, entity) : null;
       var issues = camp.errors.concat(ad ? ad.errors : []);
-      return { n: i + 1, camp: camp.name, ad: ad ? ad.name : '', issues: issues };
+      if (!entity) issues.unshift('Entity: Missing value');
+      return { n: i + 1, entity: entity, camp: camp.name, ad: ad ? ad.name : '', issues: issues };
     });
     render();
+  }
+
+  function distinctEntities() {
+    var seen = {}, list = [];
+    state.results.forEach(function (r) {
+      if (r.entity && !seen[r.entity]) { seen[r.entity] = true; list.push(r.entity); }
+    });
+    return list;
   }
 
   function render() {
     var total = state.results.length;
     var built = state.results.filter(function (r) { return r.camp; }).length;
     var needs = state.results.filter(function (r) { return r.issues.length; }).length;
-    var ready = hasDictionary() && !!state.entity && total > 0;
-    $('exportBtn').disabled = !ready;
+    $('exportBtn').disabled = !(hasDictionary() && total);
 
     var msg = '';
     if (!hasDictionary()) msg = 'Load the dictionary first.';
-    else if (!state.entity) msg = 'Choose an entity.';
     else if (total) {
+      var ents = distinctEntities();
       msg = built + ' of ' + total + ' campaign names built' +
-        (needs ? ' · ' + needs + (needs > 1 ? ' rows need' : ' row needs') + ' a value' : ' · all rows complete');
+        (needs ? ' · ' + needs + (needs > 1 ? ' rows need' : ' row needs') + ' a value' : ' · all rows complete') +
+        (ents.length ? ' · Entities: ' + ents.join(', ') : '');
     }
     $('summary').textContent = msg;
 
     if (!total) {
-      $('rows').innerHTML = '<tr><td colspan="4" class="muted">Upload an Excel file to see the names.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="5" class="muted">Upload an Excel file to see the names.</td></tr>';
       return;
     }
     $('rows').innerHTML = state.results.map(function (r) {
+      var ent = r.entity ? '<td>' + esc(r.entity) + '</td>' : '<td class="bad">Missing</td>';
       var camp = r.camp ? '<td class="name">' + esc(r.camp) + '</td>' : '<td class="muted">Waiting for values</td>';
       var ad = !state.hasAdset ? '<td class="muted">—</td>'
         : r.ad ? '<td class="name">' + esc(r.ad) + '</td>' : '<td class="muted">Waiting for values</td>';
       var issues = r.issues.length
         ? '<td class="bad">' + esc(r.issues.slice(0, 3).join('; ')) + (r.issues.length > 3 ? ' …' : '') + '</td>'
         : '<td><span class="pill">Complete</span></td>';
-      return '<tr><td>' + r.n + '</td>' + camp + ad + issues + '</tr>';
+      return '<tr><td>' + r.n + '</td>' + ent + camp + ad + issues + '</tr>';
     }).join('');
   }
 
@@ -155,14 +174,15 @@
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Names');
     var stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, state.entity + '_names_' + stamp + '.xlsx');
+    var ents = distinctEntities().join('_') || 'names';
+    XLSX.writeFile(wb, ents + '_names_' + stamp + '.xlsx');
   }
 
   /* Dictionary columns: Field, Label, Code, Scope, Entity, Active.
-     Entities are the distinct values in the Entity column. */
+     Local values apply only to the row whose entity matches their Entity. */
   function loadDictionary(file) {
     readFile(file, function (data) {
-      var dict = {}, entSet = {}, n = 0, skipped = 0;
+      var dict = {}, n = 0, skipped = 0;
       data.forEach(function (d) {
         var field = NS.norm(d.Field || d.field).replace(/\s+/g, '_');
         var label = String(d.Label || d.label || '').trim();
@@ -170,7 +190,6 @@
         if (!field || !label || !code) { skipped++; return; }
         var scope = NS.norm(d.Scope || d.scope) === 'local' ? 'Local' : 'Global';
         var entity = String(d.Entity || d.entity || '').trim().toUpperCase();
-        if (entity) entSet[entity] = true;
         var active = NS.norm(d.Active || d.active) !== 'no';
         (dict[field] = dict[field] || []).push({ label: label, code: code, scope: scope, entity: entity, active: active });
         n++;
@@ -178,24 +197,11 @@
       if (!n) { toast('No dictionary rows found. Columns needed: Field, Label, Code, Scope, Entity, Active.', true); return; }
 
       state.db.dict = dict;
-      state.entities = Object.keys(entSet).sort();
       state.dictName = file.name + ' · ' + n + ' values' + (skipped ? ' · ' + skipped + ' skipped' : '');
       $('dictInfo').textContent = state.dictName;
-      populateEntities();
       generate();
       toast('Dictionary loaded');
     });
-  }
-
-  function populateEntities() {
-    var keep = state.entities.indexOf(state.entity) > -1 ? state.entity : '';
-    state.entity = keep;
-    var opts = ['<option value="">' + (state.entities.length ? 'Choose an entity' : 'No entities in dictionary') + '</option>'];
-    state.entities.forEach(function (e) {
-      opts.push('<option value="' + esc(e) + '"' + (e === keep ? ' selected' : '') + '>' + esc(e) + '</option>');
-    });
-    $('entity').innerHTML = opts.join('');
-    $('entity').disabled = !state.entities.length;
   }
 
   function bindDrop() {
@@ -218,10 +224,6 @@
   }
 
   function init() {
-    $('entity').addEventListener('change', function () {
-      state.entity = this.value;
-      generate();
-    });
     $('sheetFile').addEventListener('change', function () {
       if (this.files[0]) loadSheet(this.files[0]);
       this.value = '';
