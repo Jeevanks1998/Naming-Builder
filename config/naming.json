@@ -1,234 +1,52 @@
 {
-  "_comment": "Naming configuration. Column order is the name order. Replace these placeholder definitions with the rules from the naming builder workbook.",
+  "_comment": "Naming configuration. Column order is the name order. entityHeader is the column in the entity Excel that holds the entity code. Replace the placeholder column definitions with the rules from the naming builder workbook.",
   "separator": "_",
   "campaignColumns": [
-    {
-      "key": "platform",
-      "label": "Platform",
-      "type": "dict",
-      "dict": "platform",
-      "inName": false
-    },
-    {
-      "key": "country",
-      "label": "Country",
-      "type": "dict",
-      "dict": "country"
-    },
-    {
-      "key": "campaignType",
-      "label": "Campaign type",
-      "type": "dict",
-      "dict": "campaign_type"
-    },
-    {
-      "key": "yearLaunch",
-      "label": "Year launch",
-      "type": "dict",
-      "dict": "year"
-    },
-    {
-      "key": "campaignLabel",
-      "label": "Campaign label",
-      "type": "label"
-    },
-    {
-      "key": "wave",
-      "label": "Wave",
-      "type": "dict",
-      "dict": "wave"
-    },
-    {
-      "key": "agency",
-      "label": "Agency name",
-      "type": "dict",
-      "dict": "agency"
-    },
-    {
-      "key": "stream",
-      "label": "Stream type",
-      "type": "dict",
-      "dict": "stream"
-    },
-    {
-      "key": "procurement",
-      "label": "Procurement centralization",
-      "type": "dict",
-      "dict": "procurement"
-    },
-    {
-      "key": "brandEntity",
-      "label": "Brand entity",
-      "type": "dict",
-      "dict": "entity"
-    },
-    {
-      "key": "fundingEntity",
-      "label": "Funding entity",
-      "type": "dict",
-      "dict": "entity"
-    },
-    {
-      "key": "startDate",
-      "label": "Campaign start date",
-      "type": "date"
-    },
-    {
-      "key": "endDate",
-      "label": "Campaign end date",
-      "type": "date"
-    },
-    {
-      "key": "objective",
-      "label": "Campaign objective",
-      "type": "dict",
-      "dict": "objective"
-    },
-    {
-      "key": "campaignFree",
-      "label": "Campaign free field",
-      "type": "text"
-    }
+    { "key": "platform", "label": "Platform", "type": "dict", "dict": "platform", "inName": false },
+    { "key": "country", "label": "Country", "type": "dict", "dict": "country" },
+    { "key": "campaignType", "label": "Campaign type", "type": "dict", "dict": "campaign_type" },
+    { "key": "yearLaunch", "label": "Year launch", "type": "dict", "dict": "year" },
+    { "key": "campaignLabel", "label": "Campaign label", "type": "label" },
+    { "key": "wave", "label": "Wave", "type": "dict", "dict": "wave" },
+    { "key": "agency", "label": "Agency name", "type": "dict", "dict": "agency" },
+    { "key": "stream", "label": "Stream type", "type": "dict", "dict": "stream" },
+    { "key": "procurement", "label": "Procurement centralization", "type": "dict", "dict": "procurement" },
+    { "key": "brandEntity", "label": "Brand entity", "type": "dict", "dict": "entity" },
+    { "key": "fundingEntity", "label": "Funding entity", "type": "dict", "dict": "entity" },
+    { "key": "startDate", "label": "Campaign start date", "type": "date" },
+    { "key": "endDate", "label": "Campaign end date", "type": "date" },
+    { "key": "objective", "label": "Campaign objective", "type": "dict", "dict": "objective" },
+    { "key": "campaignFree", "label": "Campaign free field", "type": "text" }
   ],
   "adsetColumns": [
-    {
-      "key": "mediaSaleHouse",
-      "label": "Media sale house",
-      "type": "dict",
-      "dict": "media_sale_house"
-    },
-    {
-      "key": "dsp",
-      "label": "DSP partner",
-      "type": "dict",
-      "dict": "dsp"
-    },
-    {
-      "key": "publisher",
-      "label": "Platform / Publisher",
-      "type": "dict",
-      "dict": "publisher"
-    },
-    {
-      "key": "bizClass1",
-      "label": "Business classification 1",
-      "type": "dict",
-      "dict": "business_class_1"
-    },
-    {
-      "key": "bizClass2",
-      "label": "Business classification 2",
-      "type": "dict",
-      "dict": "business_class_2"
-    },
-    {
-      "key": "product",
-      "label": "Product",
-      "type": "dict",
-      "dict": "product"
-    },
-    {
-      "key": "media1",
-      "label": "Media 1",
-      "type": "dict",
-      "dict": "media_1"
-    },
-    {
-      "key": "media2",
-      "label": "Media 2",
-      "type": "dict",
-      "dict": "media_2"
-    },
-    {
-      "key": "adStart",
-      "label": "Start",
-      "type": "date"
-    },
-    {
-      "key": "adEnd",
-      "label": "End",
-      "type": "date"
-    },
-    {
-      "key": "buyingMode",
-      "label": "Buying mode",
-      "type": "dict",
-      "dict": "buying_mode"
-    },
-    {
-      "key": "buyingType",
-      "label": "Buying type",
-      "type": "raw"
-    },
-    {
-      "key": "currency",
-      "label": "Currency",
-      "type": "dict",
-      "dict": "currency"
-    },
-    {
-      "key": "placement",
-      "label": "Placement",
-      "type": "dict",
-      "dict": "placement"
-    },
-    {
-      "key": "targetingType",
-      "label": "Targeting type",
-      "type": "dict",
-      "dict": "targeting_type"
-    },
-    {
-      "key": "targetingDevice",
-      "label": "Targeting device",
-      "type": "dict",
-      "dict": "targeting_device"
-    },
-    {
-      "key": "targetingMedia",
-      "label": "Targeting media-target",
-      "type": "dict",
-      "dict": "targeting_media_target"
-    },
-    {
-      "key": "targetingLocation",
-      "label": "Targeting location",
-      "type": "dict",
-      "dict": "targeting_location"
-    },
-    {
-      "key": "targetingRegion",
-      "label": "Targeting market region",
-      "type": "dict",
-      "dict": "targeting_market_region"
-    },
-    {
-      "key": "phase",
-      "label": "Phase name",
-      "type": "dict",
-      "dict": "phase"
-    },
-    {
-      "key": "creativeLanguage",
-      "label": "Creative language",
-      "type": "dict",
-      "dict": "creative_language"
-    },
-    {
-      "key": "tracking",
-      "label": "Tracking method",
-      "type": "dict",
-      "dict": "tracking_method"
-    },
-    {
-      "key": "placementFree",
-      "label": "Placement free field",
-      "type": "text"
-    }
+    { "key": "mediaSaleHouse", "label": "Media sale house", "type": "dict", "dict": "media_sale_house" },
+    { "key": "dsp", "label": "DSP partner", "type": "dict", "dict": "dsp" },
+    { "key": "publisher", "label": "Platform / Publisher", "type": "dict", "dict": "publisher" },
+    { "key": "bizClass1", "label": "Business classification 1", "type": "dict", "dict": "business_class_1" },
+    { "key": "bizClass2", "label": "Business classification 2", "type": "dict", "dict": "business_class_2" },
+    { "key": "product", "label": "Product", "type": "dict", "dict": "product" },
+    { "key": "media1", "label": "Media 1", "type": "dict", "dict": "media_1" },
+    { "key": "media2", "label": "Media 2", "type": "dict", "dict": "media_2" },
+    { "key": "adStart", "label": "Start", "type": "date" },
+    { "key": "adEnd", "label": "End", "type": "date" },
+    { "key": "buyingMode", "label": "Buying mode", "type": "dict", "dict": "buying_mode" },
+    { "key": "buyingType", "label": "Buying type", "type": "raw" },
+    { "key": "currency", "label": "Currency", "type": "dict", "dict": "currency" },
+    { "key": "placement", "label": "Placement", "type": "dict", "dict": "placement" },
+    { "key": "targetingType", "label": "Targeting type", "type": "dict", "dict": "targeting_type" },
+    { "key": "targetingDevice", "label": "Targeting device", "type": "dict", "dict": "targeting_device" },
+    { "key": "targetingMedia", "label": "Targeting media-target", "type": "dict", "dict": "targeting_media_target" },
+    { "key": "targetingLocation", "label": "Targeting location", "type": "dict", "dict": "targeting_location" },
+    { "key": "targetingRegion", "label": "Targeting market region", "type": "dict", "dict": "targeting_market_region" },
+    { "key": "phase", "label": "Phase name", "type": "dict", "dict": "phase" },
+    { "key": "creativeLanguage", "label": "Creative language", "type": "dict", "dict": "creative_language" },
+    { "key": "tracking", "label": "Tracking method", "type": "dict", "dict": "tracking_method" },
+    { "key": "placementFree", "label": "Placement free field", "type": "text" }
   ],
   "output": {
     "campaign": "Campaign name",
     "adset": "Ad set name",
     "issues": "Issues"
-  }
+  },
+  "entityHeader": "Entity"
 }
